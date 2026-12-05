@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>VibeTok — Scroll. Watch. Make.</title>
+<title>TikTok2.0 — Scroll. Watch. Make.</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
@@ -70,7 +70,7 @@ input[type=text],textarea,select{width:100%;background:#1a1a1a;border:1px solid 
 @media(min-width:700px){#feed{max-width:480px;margin:0 auto}.slide{border-radius:12px}}
 </style></head><body>
 <div id="app">
-<header><div class="logo">Vibe<span>Tok</span></div><input id="search" type="text" placeholder="Search videos, creators, #tags"><button id="muteBtn" title="Mute / unmute">🔇</button></header>
+<header><div class="logo">TikTok<span>2.0</span></div><input id="search" type="text" placeholder="Search videos, creators, #tags"><button id="muteBtn" title="Mute / unmute">🔇</button></header>
 <main>
 <section id="feedView" class="view active"><div id="feed"></div></section>
 <section id="followingView" class="view"><div class="card"><h2>Following</h2><div id="followingList"></div></div></section>
@@ -82,7 +82,7 @@ input[type=text],textarea,select{width:100%;background:#1a1a1a;border:1px solid 
 <button class="btn ghost" id="stopBtn" disabled>⏹ Stop recording</button>
 <div id="recTimer"></div><div id="recMsg" style="color:#f88;font-size:13px"></div>
 <video id="preview" controls playsinline muted></video>
-<input type="text" id="newCaption" placeholder="Add a caption... #vibetok" maxlength="120">
+<input type="text" id="newCaption" placeholder="Add a caption... #tiktok2" maxlength="120">
 <button class="btn" id="publishBtn" disabled>Publish to For You</button>
 </div></section>
 <section id="profileView" class="view"><div class="card" id="profileCard"></div></section>
@@ -177,7 +177,7 @@ $('#feed').addEventListener('dblclick',e=>{
 function renderFeedKeep(id){const sc=$('#feed').scrollTop;renderFeed();$('#feed').scrollTop=sc}
 function toggleLike(id){if(liked.has(id))liked.delete(id);else liked.add(id);saveAll();renderFeedKeep(id);renderProfile()}
 function toggleFollow(creator){if(followed.has(creator)){followed.delete(creator);toast('Unfollowed @'+creator)}else{followed.add(creator);toast('Following @'+creator+' 🎉')}saveAll();renderFeedKeep();renderFollowing();renderFriends();renderProfile()}
-function shareVideo(id){const v=allVideos().find(x=>x.id===id);const link='https://vibetok.app/video/'+id;if(navigator.clipboard)navigator.clipboard.writeText(link).catch(()=>{});toast('Link copied: '+link)}
+function shareVideo(id){const v=allVideos().find(x=>x.id===id);const link='https://tiktok2.app/video/'+id;if(navigator.clipboard)navigator.clipboard.writeText(link).catch(()=>{});toast('Link copied: '+link)}
 let commentVideoId=null;
 function openComments(id){commentVideoId=id;const v=allVideos().find(x=>x.id===id);$('#commentList').innerHTML=getComments(v).map(c=>`<div class="cmt"><b>@${escapeHtml(c.u)}</b>${escapeHtml(c.t)}</div>`).join('')||'<p style="color:#aaa">No comments yet — be the first!</p>';$('#commentSheet').classList.add('open')}
 $('#addCommentBtn').onclick=()=>{const inp=$('#commentInput');const t=inp.value.trim();if(!t||!commentVideoId)return;(extraComments[commentVideoId]=extraComments[commentVideoId]||[]).push({u:profile.username,t});saveAll();inp.value='';openComments(commentVideoId);renderFeedKeep(commentVideoId)};
@@ -244,8 +244,8 @@ function stopRecording(){clearInterval(recInterval);$('#recTimer').textContent='
 $('#stopBtn').onclick=stopRecording;
 $('#publishBtn').onclick=()=>{
  if(!pendingSrc){toast('Upload or record a video first');return}
- const cap=$('#newCaption').value.trim()||'My new VibeTok video ✨';
- userVideos.unshift({id:'user-'+Date.now(),src:pendingSrc,creator:profile.username,name:profile.name,avatar:profile.avatar,caption:cap,tags:'#vibetok #myvideo',likes:0,shares:0,comments:[],song:'♪ original sound — @'+profile.username,user:true});
+ const cap=$('#newCaption').value.trim()||'My new TikTok2.0 video ✨';
+ userVideos.unshift({id:'user-'+Date.now(),src:pendingSrc,creator:profile.username,name:profile.name,avatar:profile.avatar,caption:cap,tags:'#tiktok2 #myvideo',likes:0,shares:0,comments:[],song:'♪ original sound — @'+profile.username,user:true});
  $('#newCaption').value='';$('#uploadInput').value='';$('#preview').removeAttribute('src');$('#preview').load();$('#publishBtn').disabled=true;pendingSrc=null;
  toast('Published! It is at the top of For You 🎉');showView('feedView');renderFeed();
 };
