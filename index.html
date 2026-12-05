@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VibeTok — Scroll. Watch. Make.</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+#app{height:100dvh;display:flex;flex-direction:column}
+header{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;gap:8px;align-items:center;padding:10px 12px;background:linear-gradient(#000c,transparent);pointer-events:none}
+header>*{pointer-events:auto}
+.logo{font-weight:900;font-size:20px;letter-spacing:-.5px}.logo span{color:#fe2c55}
+#search{flex:1;background:#ffffff22;border:1px solid #ffffff33;color:#fff;border-radius:20px;padding:8px 12px;outline:none;font-size:14px}
+#search::placeholder{color:#ddd}
+#muteBtn{background:#ffffff22;border:1px solid #ffffff33;color:#fff;border-radius:50%;width:36px;height:36px;font-size:17px;cursor:pointer}
+main{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;display:none;overflow-y:auto}
+.view.active{display:block}
+#feed{scroll-snap-type:y mandatory;overflow-y:scroll;height:100%;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;display:flex;align-items:center;justify-content:center}
+.slide video{width:100%;height:100%;object-fit:cover}
+.slide .overlay{position:absolute;left:12px;right:76px;bottom:84px;text-shadow:0 1px 6px #000}
+.creator{font-weight:800;font-size:16px;margin-bottom:6px}
+.caption{font-size:14px;line-height:1.4;margin-bottom:6px}
+.tags{color:#8ecfff;font-size:13px}
+.song{font-size:12px;opacity:.85;margin-top:8px}
+.actions{position:absolute;right:10px;bottom:84px;display:flex;flex-direction:column;gap:18px;align-items:center;z-index:5}
+.act{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:#fff;cursor:pointer;font-size:11px}
+.act .ic{width:46px;height:46px;border-radius:50%;background:#ffffff22;display:flex;align-items:center;justify-content:center;font-size:22px}
+.act.liked .ic{background:#fe2c55}
+.avatar{width:48px;height:48px;border-radius:50%;background:#222;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:26px;position:relative}
+.followBtn{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#fe2c55;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:14px;cursor:pointer;line-height:1}
+.followBtn.following{background:#fff;color:#fe2c55}
+.heart{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) scale(0);font-size:90px;pointer-events:none;z-index:6}
+.heart.pop{animation:pop .6s ease forwards}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0);opacity:0}30%{transform:translate(-50%,-50%) scale(1.2);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.pausedTag{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-size:54px;opacity:.85;pointer-events:none;display:none}
+nav{height:64px;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;align-items:center;z-index:40;flex-shrink:0}
+nav button{background:none;border:none;color:#aaa;cursor:pointer;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button.on{color:#fff;font-weight:700}
+nav button .ni{font-size:22px}
+#makeBtn .ni{width:44px;height:30px;background:linear-gradient(90deg,#25f4ee,#fe2c55);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#000;font-size:20px;font-weight:900}
+.card{padding:16px}
+.card h2{font-size:20px;margin:14px 0 8px}
+.pill{display:inline-block;background:#1f1f1f;border:1px solid #333;padding:8px 12px;border-radius:20px;margin:4px;font-size:13px;cursor:pointer}
+.pill.on{background:#fe2c55;border-color:#fe2c55}
+.btn{background:#fe2c55;color:#fff;border:none;border-radius:8px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin:8px 0}
+.btn.ghost{background:#222}
+input[type=text],textarea,select{width:100%;background:#1a1a1a;border:1px solid #333;color:#fff;border-radius:10px;padding:11px;margin:6px 0;font-size:15px}
+.friendRow,.vidRow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #1c1c1c}
+.friendRow .avatar{width:46px;height:46px;font-size:24px;flex:none}
+.friendRow b{display:block}.friendRow small{color:#aaa}
+.friendRow .btn{width:auto;margin:0 0 0 auto;padding:8px 14px}
+.vidRow video{width:76px;height:110px;object-fit:cover;border-radius:8px;background:#111}
+.stats{display:flex;justify-content:space-around;text-align:center;margin:14px 0}
+.stats b{font-size:18px;display:block}.stats span{color:#aaa;font-size:12px}
+.tabs{display:flex;gap:8px;margin:10px 0}
+.tabs button{flex:1;background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:8px;padding:9px;cursor:pointer}
+.tabs button.on{background:#fe2c55;border-color:#fe2c55}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:70%;background:#111;border-radius:18px 18px 0 0;z-index:60;display:none;flex-direction:column;padding:16px}
+.sheet.open{display:flex}
+.sheet .close{align-self:flex-end;background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
+.cmt{padding:9px 0;border-bottom:1px solid #222;font-size:14px}.cmt b{margin-right:6px}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:20px;font-weight:700;z-index:80;display:none}
+.empty{text-align:center;color:#aaa;padding:48px 20px;line-height:1.6}
+.note{color:#888;font-size:12px;line-height:1.5;margin-top:16px}
+#recTimer{font-size:22px;font-weight:800;text-align:center;margin:8px}
+#preview{width:100%;max-height:300px;background:#111;border-radius:12px}
+.emojiRow{display:flex;gap:8px;flex-wrap:wrap}.emojiRow button{font-size:26px;background:#1a1a1a;border:1px solid #333;border-radius:10px;width:48px;height:48px;cursor:pointer}
+.emojiRow button.on{border-color:#fe2c55;background:#fe2c5533}
+@media(min-width:700px){#feed{max-width:480px;margin:0 auto}.slide{border-radius:12px}}
+</style></head><body>
+<div id="app">
+<header><div class="logo">Vibe<span>Tok</span></div><input id="search" type="text" placeholder="Search videos, creators, #tags"><button id="muteBtn" title="Mute / unmute">🔇</button></header>
+<main>
+<section id="feedView" class="view active"><div id="feed"></div></section>
+<section id="followingView" class="view"><div class="card"><h2>Following</h2><div id="followingList"></div></div></section>
+<section id="friendsView" class="view"><div class="card"><h2>Friends</h2><p style="color:#aaa;font-size:13px">Friends = people you follow who follow you back.</p><div id="friendsList"></div><h2>Suggested friends</h2><div id="suggestedList"></div></div></section>
+<section id="makeView" class="view"><div class="card"><h2>✂️ Make a video</h2>
+<p style="color:#aaa;font-size:13px">Upload a clip, or record one right here (max 15 seconds). Published videos appear at the top of For You for this session only — recorded clips are not saved to your device storage.</p>
+<input type="file" id="uploadInput" accept="video/*" style="margin:12px 0">
+<button class="btn" id="recordBtn">🎥 Start recording</button>
+<button class="btn ghost" id="stopBtn" disabled>⏹ Stop recording</button>
+<div id="recTimer"></div><div id="recMsg" style="color:#f88;font-size:13px"></div>
+<video id="preview" controls playsinline muted></video>
+<input type="text" id="newCaption" placeholder="Add a caption... #vibetok" maxlength="120">
+<button class="btn" id="publishBtn" disabled>Publish to For You</button>
+</div></section>
+<section id="profileView" class="view"><div class="card" id="profileCard"></div></section>
+</main>
+<nav>
+<button data-view="feedView" class="on"><span class="ni">🏠</span>Home</button>
+<button data-view="followingView"><span class="ni">👥</span>Following</button>
+<button id="makeBtn" data-view="makeView"><span class="ni">+</span>Make</button>
+<button data-view="friendsView"><span class="ni">💬</span>Friends</button>
+<button data-view="profileView"><span class="ni">👤</span>Profile</button>
+</nav>
+</div>
+<div class="sheet" id="commentSheet"><button class="close" onclick="closeSheet('commentSheet')">✕</button><h3>Comments</h3><div id="commentList" style="overflow-y:auto;flex:1"></div><div style="display:flex;gap:8px"><input type="text" id="commentInput" placeholder="Add a comment..."><button class="btn" style="width:auto" id="addCommentBtn">Post</button></div></div>
+<div class="sheet" id="editSheet"><button class="close" onclick="closeSheet('editSheet')">✕</button><h3>Edit profile</h3><input type="text" id="editName" placeholder="Display name"><input type="text" id="editUser" placeholder="Username (no @)"><div class="emojiRow" id="avatarPicker"></div><button class="btn" id="saveProfileBtn">Save profile</button></div>
+<div id="toast"></div>
+<script>
+const BASE='https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/';
+const VIDEOS=[
+{id:'bbb',src:BASE+'BigBuckBunny.mp4',creator:'bunnybeats',name:'Bunny Beats',avatar:'🐰',caption:'Big Buck Bunny is back and he is NOT happy 😤',tags:'#funny #bunny #cartoon',likes:48200,shares:3100,comments:[{u:'dreamer_dan',t:'This never gets old 😂'},{u:'sintel',t:'The chase scene!!'}],song:'♪ original sound — bunnybeats'},
+{id:'elephants',src:BASE+'ElephantsDream.mp4',creator:'dreamer_dan',name:'Dreamer Dan',avatar:'🐘',caption:'A dream you can walk through... surreal and beautiful ✨',tags:'#dream #surreal #art',likes:21400,shares:1800,comments:[{u:'bunnybeats',t:'Mind = blown'}],song:'♪ dreamy vibes — dreamer_dan'},
+{id:'blazes',src:BASE+'ForBiggerBlazes.mp4',creator:'blaze_tv',name:'Blaze TV',avatar:'🔥',caption:'For bigger blazes! Turn it up 🔥🔥',tags:'#fire #hype #blaze',likes:96100,shares:9200,comments:[{u:'joyrides',t:'This is my hype song now'}],song:'♪ For Bigger Blazes — blaze_tv'},
+{id:'escapes',src:BASE+'ForBiggerEscapes.mp4',creator:'escape_artist',name:'Escape Artist',avatar:'🏃',caption:'When Monday hits and you need a bigger escape 😅',tags:'#escape #monday #relatable',likes:33800,shares:2700,comments:[],song:'♪ escape beat — escape_artist'},
+{id:'fun',src:BASE+'ForBiggerFun.mp4',creator:'fun_factory',name:'Fun Factory',avatar:'🎉',caption:'For bigger fun! Tag someone who needs this 🎉',tags:'#fun #party #goodvibes',likes:57100,shares:6100,comments:[{u:'blaze_tv',t:'Tagging everyone 😂'}],song:'♪ fun factory — fun_factory'},
+{id:'joyrides',src:BASE+'ForBiggerJoyrides.mp4',creator:'joyrides',name:'Joy Rides',avatar:'🚗',caption:'Joyride time! Windows down, music up 🚗💨',tags:'#cars #joyride #music',likes:41900,shares:3500,comments:[],song:'♪ road trip mix — joyrides'},
+{id:'meltdowns',src:BASE+'ForBiggerMeltdowns.mp4',creator:'meltdown_mia',name:'Meltdown Mia',avatar:'😭',caption:'POV: your code worked first try and you do not trust it',tags:'#pov #coding #funny',likes:78300,shares:8400,comments:[{u:'fun_factory',t:'Accurate 😭'}],song:'♪ meltdown — meltdown_mia'},
+{id:'sintel',src:BASE+'Sintel.mp4',creator:'sintel',name:'Sintel',avatar:'🐉',caption:'A girl, a dragon, and a journey across the world 🐉',tags:'#fantasy #dragon #story',likes:65400,shares:5200,comments:[{u:'dreamer_dan',t:'So beautiful'}],song:'♪ sintel theme — sintel'},
+{id:'subaru',src:BASE+'SubaruOutbackOnStreetAndDirt.mp4',creator:'dirt_dan',name:'Dirt Dan',avatar:'🏔️',caption:'Street or dirt, we go anywhere 🏔️',tags:'#cars #offroad #adventure',likes:28900,shares:2100,comments:[],song:'♪ offroad — dirt_dan'},
+{id:'tears',src:BASE+'TearsOfSteel.mp4',creator:'steel_sam',name:'Steel Sam',avatar:'🤖',caption:'Robots, heart, and a future worth fighting for 🤖',tags:'#scifi #robots #film',likes:51200,shares:4700,comments:[{u:'sintel',t:'A classic!'}],song:'♪ tears of steel — steel_sam'}
+];
+const store={
+ get(k,d){try{const v=JSON.parse(localStorage.getItem('vibetok_'+k));return v==null?d:v}catch(e){return d}},
+ set(k,v){try{localStorage.setItem('vibetok_'+k,JSON.stringify(v))}catch(e){}}
+};
+let liked=new Set(store.get('liked',[]));
+let followed=new Set(store.get('followed',[]));
+let extraComments=store.get('comments',{});
+let profile=store.get('profile',{name:'Gojo',username:'gojo',avatar:'😎'});
+let userVideos=[]; // session only
+let muted=true, currentVideoId=null, searchQuery='';
+const $=s=>document.querySelector(s);
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function fmt(n){return n>=1000?(n/1000).toFixed(1).replace('.0','')+'K':''+n}
+function allVideos(){return [...userVideos,...VIDEOS]}
+function getComments(v){return [...(v.comments||[]),...(extraComments[v.id]||[])]}
+function saveAll(){store.set('liked',[...liked]);store.set('followed',[...followed]);store.set('comments',extraComments);store.set('profile',profile)}
+function isFollowed(c){return followed.has(c)}
+</script>
+<script>
+function slideHTML(v){
+ const isLiked=liked.has(v.id), fol=isFollowed(v.creator);
+ const likes=v.likes+(isLiked?1:0), cmts=getComments(v).length;
+ return `<div class="slide" data-id="${v.id}">
+  <video src="${v.src}" loop playsinline muted preload="metadata"></video>
+  <div class="heart">❤️</div><div class="pausedTag">▶️</div>
+  <div class="overlay"><div class="creator">@${v.creator} ${v.user?'• you':''}</div><div class="caption">${escapeHtml(v.caption)}</div><div class="tags">${escapeHtml(v.tags||'')}</div><div class="song">${escapeHtml(v.song||'♪ original sound')}</div></div>
+  <div class="actions">
+   <div style="position:relative"><div class="avatar">${v.avatar}</div><button class="followBtn ${fol?'following':''}" data-follow="${v.creator}">${fol?'✓':'+'}</button></div>
+   <button class="act ${isLiked?'liked':''}" data-like="${v.id}"><span class="ic">❤️</span><span>${fmt(likes)}</span></button>
+   <button class="act" data-comment="${v.id}"><span class="ic">💬</span><span>${fmt(cmts)}</span></button>
+   <button class="act" data-share="${v.id}"><span class="ic">↗️</span><span>${fmt(v.shares||0)}</span></button>
+  </div></div>`;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderFeed(){
+ let list=allVideos();
+ if(searchQuery){const q=searchQuery.toLowerCase();list=list.filter(v=>(v.caption+' '+v.creator+' '+v.name+' '+(v.tags||'')).toLowerCase().includes(q))}
+ if(!list.length){$('#feed').innerHTML='<div class="empty">No videos match “'+escapeHtml(searchQuery)+'”.<br>Try another search.</div>';return}
+ $('#feed').innerHTML=list.map(slideHTML).join('');
+ observeVideos();
+}
+function observeVideos(){
+ const obs=new IntersectionObserver(es=>{es.forEach(e=>{const vid=e.target.querySelector('video');if(!vid)return;if(e.isIntersecting&&e.intersectionRatio>=0.6){currentVideoId=e.target.dataset.id;document.querySelectorAll('#feed video').forEach(x=>{if(x!==vid)x.pause()});vid.muted=muted;vid.play().catch(()=>{});e.target.querySelector('.pausedTag').style.display='none'}else{vid.pause()}})},{root:$('#feed'),threshold:[0.6]});
+ document.querySelectorAll('.slide').forEach(s=>obs.observe(s));
+}
+$('#feed').addEventListener('click',e=>{
+ const slide=e.target.closest('.slide');if(!slide)return;
+ const likeBtn=e.target.closest('[data-like]'), cBtn=e.target.closest('[data-comment]'), sBtn=e.target.closest('[data-share]'), fBtn=e.target.closest('[data-follow]');
+ if(fBtn){toggleFollow(fBtn.dataset.follow);return}
+ if(likeBtn){toggleLike(likeBtn.dataset.like);return}
+ if(cBtn){openComments(cBtn.dataset.comment);return}
+ if(sBtn){shareVideo(sBtn.dataset.share);return}
+ // tap video: single tap toggles pause (double-tap handled separately)
+ const vid=slide.querySelector('video');
+ if(e.detail===1){setTimeout(()=>{if(e.detail!==1)return},0)}
+ if(vid.paused){vid.play().catch(()=>{});slide.querySelector('.pausedTag').style.display='none'}else{vid.pause();slide.querySelector('.pausedTag').style.display='block'}
+});
+$('#feed').addEventListener('dblclick',e=>{
+ const slide=e.target.closest('.slide');if(!slide)return;
+ const id=slide.dataset.id;if(!liked.has(id)){liked.add(id);saveAll();renderFeedKeep(id)}
+ const h=slide.querySelector('.heart');h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');
+});
+function renderFeedKeep(id){const sc=$('#feed').scrollTop;renderFeed();$('#feed').scrollTop=sc}
+function toggleLike(id){if(liked.has(id))liked.delete(id);else liked.add(id);saveAll();renderFeedKeep(id);renderProfile()}
+function toggleFollow(creator){if(followed.has(creator)){followed.delete(creator);toast('Unfollowed @'+creator)}else{followed.add(creator);toast('Following @'+creator+' 🎉')}saveAll();renderFeedKeep();renderFollowing();renderFriends();renderProfile()}
+function shareVideo(id){const v=allVideos().find(x=>x.id===id);const link='https://vibetok.app/video/'+id;if(navigator.clipboard)navigator.clipboard.writeText(link).catch(()=>{});toast('Link copied: '+link)}
+let commentVideoId=null;
+function openComments(id){commentVideoId=id;const v=allVideos().find(x=>x.id===id);$('#commentList').innerHTML=getComments(v).map(c=>`<div class="cmt"><b>@${escapeHtml(c.u)}</b>${escapeHtml(c.t)}</div>`).join('')||'<p style="color:#aaa">No comments yet — be the first!</p>';$('#commentSheet').classList.add('open')}
+$('#addCommentBtn').onclick=()=>{const inp=$('#commentInput');const t=inp.value.trim();if(!t||!commentVideoId)return;(extraComments[commentVideoId]=extraComments[commentVideoId]||[]).push({u:profile.username,t});saveAll();inp.value='';openComments(commentVideoId);renderFeedKeep(commentVideoId)};
+function closeSheet(id){document.getElementById(id).classList.remove('open')}
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'){$('#feed').scrollBy({top:innerHeight,behavior:'smooth'})}
+ if(e.key==='ArrowUp'){$('#feed').scrollBy({top:-innerHeight,behavior:'smooth'})}
+ if(e.key==='m')toggleMute();
+});
+function toggleMute(){muted=!muted;$('#muteBtn').textContent=muted?'🔇':'🔊';document.querySelectorAll('#feed video').forEach(v=>v.muted=muted)}
+$('#muteBtn').onclick=toggleMute;
+$('#search').addEventListener('input',e=>{searchQuery=e.target.value.trim();showView('feedView');renderFeed()});
+// Nav
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===id));if(id==='followingView')renderFollowing();if(id==='friendsView')renderFriends();if(id==='profileView')renderProfile()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+function renderFollowing(){
+ const list=allVideos().filter(v=>followed.has(v.creator));
+ $('#followingList').innerHTML=list.length?list.map(v=>`<div class="vidRow"><video src="${v.src}" preload="metadata"></video><div><b>@${v.creator}</b><br><small>${escapeHtml(v.caption)}</small></div></div>`).join(''):'<div class="empty">You are not following anyone yet.<br>Tap + on a creator in the feed to follow them.</div>'+suggestedHTML();
+}
+function suggestedHTML(){return '<h3 style="margin-top:16px">Suggested creators</h3>'+VIDEOS.slice(0,5).map(v=>`<div class="friendRow"><div class="avatar">${v.avatar}</div><div><b>@${v.creator}</b><small>${fmt(v.likes)} likes</small></div><button class="btn" onclick="toggleFollow('${v.creator}')">${followed.has(v.creator)?'Following':'Follow'}</button></div>`).join('')}
+function renderFriends(){
+ const mutual=VIDEOS.filter(v=>followed.has(v.creator)&&['bunnybeats','blaze_tv','sintel','fun_factory'].includes(v.creator));
+ const others=VIDEOS.filter(v=>!followed.has(v.creator));
+ $('#friendsList').innerHTML=mutual.length?mutual.map(v=>`<div class="friendRow"><div class="avatar">${v.avatar}</div><div><b>@${v.creator}</b><small>Friend • follows you back</small></div><button class="btn ghost">Message</button></div>`).join(''):'<div class="empty">No mutual friends yet — follow someone who follows you back.</div>';
+ $('#suggestedList').innerHTML=others.slice(0,5).map(v=>`<div class="friendRow"><div class="avatar">${v.avatar}</div><div><b>@${v.creator}</b><small>${fmt(v.likes)} likes</small></div><button class="btn" onclick="toggleFollow('${v.creator}')">Follow</button></div>`).join('');
+}
+</script>
+<script>
+// Profile
+function renderProfile(){
+ const myVids=userVideos, likedVids=allVideos().filter(v=>liked.has(v.id));
+ const friends=VIDEOS.filter(v=>followed.has(v.creator)&&['bunnybeats','blaze_tv','sintel','fun_factory'].includes(v.creator)).length;
+ $('#profileCard').innerHTML=`<div style="text-align:center"><div class="avatar" style="width:84px;height:84px;font-size:44px;margin:0 auto">${profile.avatar}</div>
+ <h2 style="margin:8px 0 2px">${escapeHtml(profile.name)}</h2><p style="color:#aaa">@${escapeHtml(profile.username)}</p>
+ <div class="stats"><div><b>${124+followed.size*3}</b><span>Followers</span></div><div><b>${followed.size}</b><span>Following</span></div><div><b>${friends}</b><span>Friends</span></div><div><b>${myVids.length}</b><span>Videos</span></div></div>
+ <button class="btn" onclick="openEdit()">Edit profile</button></div>
+ <div class="tabs"><button class="on" onclick="showProfileTab('mine',this)">My videos</button><button onclick="showProfileTab('liked',this)">Liked ❤️</button></div>
+ <div id="profileVids">${profileVidsHTML(myVids)}</div>
+ <p class="note">Demo app — videos are sample clips, follows and likes are saved on this device only. Recorded/uploaded videos are session-only and are not saved to your device storage.</p>`;
+}
+function profileVidsHTML(list){return list.length?list.map(v=>`<div class="vidRow"><video src="${v.src}" preload="metadata"></video><div><b>${escapeHtml(v.caption||'My video')}</b><br><small>${fmt(v.likes||0)} likes • ${getComments(v).length} comments</small></div></div>`).join(''):'<div class="empty">No videos yet.<br>Tap + Make to upload or record your first video!</div>'}
+function showProfileTab(which,btn){document.querySelectorAll('#profileCard .tabs button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');const list=which==='mine'?userVideos:allVideos().filter(v=>liked.has(v.id));document.getElementById('profileVids').innerHTML=profileVidsHTML(list)}
+function openEdit(){$('#editName').value=profile.name;$('#editUser').value=profile.username;renderAvatarPicker();$('#editSheet').classList.add('open')}
+function renderAvatarPicker(){const em=['😎','😀','😂','😍','🤖','🐰','🔥','🌟','🎵','🦸'];$('#avatarPicker').innerHTML=em.map(e=>`<button class="${e===profile.avatar?'on':''}" onclick="pickAvatar('${e}',this)">${e}</button>`).join('')}
+function pickAvatar(e,btn){profile.avatar=e;document.querySelectorAll('#avatarPicker button').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+$('#saveProfileBtn').onclick=()=>{profile.name=$('#editName').value.trim()||profile.name;profile.username=($('#editUser').value.trim()||profile.username).replace(/[^a-z0-9_.]/gi,'').toLowerCase()||profile.username;saveAll();closeSheet('editSheet');renderProfile();toast('Profile saved ✅')};
+// Make: upload + record
+let mediaRecorder=null, recChunks=[], recStream=null, recInterval=null, recSeconds=0, pendingSrc=null;
+$('#uploadInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;pendingSrc=URL.createObjectURL(f);showPreview(pendingSrc);toast('Video loaded — add a caption and Publish')});
+function showPreview(src){const p=$('#preview');p.src=src;p.muted=false;p.play().catch(()=>{});$('#publishBtn').disabled=false}
+$('#recordBtn').onclick=async()=>{
+ try{
+  recStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+  const p=$('#preview');p.srcObject=recStream;p.muted=true;p.play().catch(()=>{});
+  recChunks=[];mediaRecorder=new MediaRecorder(recStream);
+  mediaRecorder.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};
+  mediaRecorder.onstop=()=>{const blob=new Blob(recChunks,{type:'video/webm'});pendingSrc=URL.createObjectURL(blob);showPreview(pendingSrc);if(recStream){recStream.getTracks().forEach(t=>t.stop());recStream=null}};
+  mediaRecorder.start();recSeconds=0;$('#recTimer').textContent='● REC 0s / 15s';$('#recMsg').textContent='';
+  $('#recordBtn').disabled=true;$('#stopBtn').disabled=false;
+  recInterval=setInterval(()=>{recSeconds++;$('#recTimer').textContent='● REC '+recSeconds+'s / 15s';if(recSeconds>=15)stopRecording()},1000);
+ }catch(err){$('#recMsg').textContent='Camera not available: '+(err&&err.name==='NotAllowedError'?'permission was denied — allow camera access in your browser, or upload a video file instead.':'could not access the camera. Try uploading a video file instead.')}
+};
+function stopRecording(){clearInterval(recInterval);$('#recTimer').textContent='';$('#recordBtn').disabled=false;$('#stopBtn').disabled=true;if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop()}
+$('#stopBtn').onclick=stopRecording;
+$('#publishBtn').onclick=()=>{
+ if(!pendingSrc){toast('Upload or record a video first');return}
+ const cap=$('#newCaption').value.trim()||'My new VibeTok video ✨';
+ userVideos.unshift({id:'user-'+Date.now(),src:pendingSrc,creator:profile.username,name:profile.name,avatar:profile.avatar,caption:cap,tags:'#vibetok #myvideo',likes:0,shares:0,comments:[],song:'♪ original sound — @'+profile.username,user:true});
+ $('#newCaption').value='';$('#uploadInput').value='';$('#preview').removeAttribute('src');$('#preview').load();$('#publishBtn').disabled=true;pendingSrc=null;
+ toast('Published! It is at the top of For You 🎉');showView('feedView');renderFeed();
+};
+// Init
+renderFeed();renderFollowing();renderFriends();renderProfile();
+</script>
+</body></html>
